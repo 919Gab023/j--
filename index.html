@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b14">
+  <title>Objectif 18 ans — Compte à rebours</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b14;
+      --panel: rgba(20, 25, 43, .82);
+      --line: rgba(157, 174, 255, .16);
+      --text: #f5f7ff;
+      --muted: #9ca8c5;
+      --accent: #9b8cff;
+      --accent2: #54d6cf;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 16px;
+      display: grid; place-items: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(105, 83, 220, .22), transparent 38%),
+        radial-gradient(ellipse at 90% 85%, rgba(36, 185, 177, .14), transparent 34%),
+        var(--bg);
+    }
+    main { width: min(920px, 100%); }
+    .top { text-align: center; margin-bottom: 26px; }
+    .eyebrow {
+      display: inline-block; padding: 7px 12px; border: 1px solid var(--line);
+      border-radius: 999px; color: #c7c0ff; font-size: .78rem;
+      letter-spacing: .13em; text-transform: uppercase;
+    }
+    h1 { font-size: clamp(2.2rem, 7vw, 4.7rem); line-height: 1.02; margin: 18px 0 10px; letter-spacing: -.055em; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 1rem; }
+    .target {
+      margin: 24px auto 0; display: inline-flex; gap: 9px; align-items: center;
+      padding: 11px 16px; border-radius: 14px; background: rgba(255,255,255,.045);
+      border: 1px solid var(--line); color: #e8eaff;
+    }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; }
+    .unit {
+      min-height: 142px; padding: 22px 12px; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 20px;
+      box-shadow: 0 16px 45px rgba(0,0,0,.18); backdrop-filter: blur(12px);
+    }
+    .number {
+      font-variant-numeric: tabular-nums; font-size: clamp(2rem, 6vw, 3.5rem);
+      line-height: 1; font-weight: 750; letter-spacing: -.045em;
+      background: linear-gradient(135deg, #fff, #b9b2ff 65%, #80e7df);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .label { color: var(--muted); margin-top: 12px; font-size: .9rem; }
+    .note {
+      margin: 20px auto 0; max-width: 650px; text-align: center;
+      color: var(--muted); font-size: .88rem; line-height: 1.6;
+    }
+    .progress-wrap { margin: 25px auto 0; max-width: 540px; }
+    .progress-caption { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .8rem; margin-bottom: 8px; }
+    .bar { height: 7px; background: rgba(255,255,255,.09); border-radius: 99px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: inherit; }
+    footer { text-align: center; margin-top: 28px; color: #75809d; font-size: .76rem; }
+    @media (max-width: 620px) {
+      body { padding: 24px 13px; }
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .unit { min-height: 125px; padding: 18px 8px; border-radius: 16px; }
+      .number { font-size: clamp(2.2rem, 11vw, 3.3rem); }
+      .top { margin-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <span class="eyebrow">Le compte à rebours officiel</span>
+      <h1>Objectif 18 ans</h1>
+      <p class="subtitle">Chaque seconde te rapproche du 29 avril 2030.</p>
+      <div class="target"><span aria-hidden="true">🎂</span><strong>29 avril 2030 à 00:00</strong></div>
+    </header>
+
+    <section class="grid" aria-label="Temps restant avant les 18 ans">
+      <div class="unit"><div class="number" id="years">—</div><div class="label">Années</div></div>
+      <div class="unit"><div class="number" id="months">—</div><div class="label">Mois</div></div>
+      <div class="unit"><div class="number" id="weeks">—</div><div class="label">Semaines</div></div>
+      <div class="unit"><div class="number" id="days">—</div><div class="label">Jours</div></div>
+      <div class="unit"><div class="number" id="hours">—</div><div class="label">Heures</div></div>
+      <div class="unit"><div class="number" id="minutes">—</div><div class="label">Minutes</div></div>
+      <div class="unit"><div class="number" id="seconds">—</div><div class="label">Secondes</div></div>
+      <div class="unit"><div class="number" id="totaldays">—</div><div class="label">Jours au total</div></div>
+    </section>
+
+    <div class="progress-wrap">
+      <div class="progress-caption"><span>Chemin vers les 18 ans</span><span id="percent">Calcul…</span></div>
+      <div class="bar"><div class="fill" id="progress"></div></div>
+    </div>
+    <p class="note" id="message">Le décompte se met à jour automatiquement chaque seconde.</p>
+    <footer>Naissance : 29 avril 2012 · Anniversaire des 18 ans : 29 avril 2030</footer>
+  </main>
+
+  <script>
+    // L'heure locale de l'appareil est utilisée pour le compte à rebours.
+    // La cible est le début du 29 avril 2030, heure locale.
+    const target = new Date(2030, 3, 29, 0, 0, 0, 0);
+    const birth = new Date(2012, 3, 29, 0, 0, 0, 0);
+    const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2, '0');
+
+    function addCalendarMonths(date, count) {
+      const d = new Date(date);
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + count);
+      const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, lastDay));
+      return d;
+    }
+
+    function update() {
+      const now = new Date();
+      let ms = target - now;
+
+      if (ms <= 0) {
+        ['years','months','weeks','days','hours','minutes','seconds','totaldays'].forEach(id => $(id).textContent = '0');
+        $('message').textContent = 'Ça y est : tu as 18 ans ! 🎉';
+        $('percent').textContent = '100 %';
+        $('progress').style.width = '100%';
+        return;
+      }
+
+      // Années et mois calendaires, puis semaines/jours/heures/minutes/secondes restants.
+      let cursor = new Date(now);
+      let years = target.getFullYear() - cursor.getFullYear();
+      if (addCalendarMonths(cursor, years * 12) > target) years--;
+      cursor = addCalendarMonths(cursor, years * 12);
+
+      let months = 0;
+      while (months < 11 && addCalendarMonths(cursor, months + 1) <= target) months++;
+      cursor = addCalendarMonths(cursor, months);
+
+      let rest = Math.max(0, target - cursor);
+      const totalSeconds = Math.floor(rest / 1000);
+      const weeks = Math.floor(totalSeconds / 604800);
+      const afterWeeks = totalSeconds % 604800;
+      const days = Math.floor(afterWeeks / 86400);
+      const afterDays = afterWeeks % 86400;
+      const hours = Math.floor(afterDays / 3600);
+      const minutes = Math.floor((afterDays % 3600) / 60);
+      const seconds = afterDays % 60;
+
+      $('years').textContent = years;
+      $('months').textContent = months;
+      $('weeks').textContent = weeks;
+      $('days').textContent = days;
+      $('hours').textContent = pad(hours);
+      $('minutes').textContent = pad(minutes);
+      $('seconds').textContent = pad(seconds);
+      $('totaldays').textContent = Math.floor(ms / 86400000).toLocaleString('fr-FR');
+
+      const total = target - birth;
+      const elapsed = Math.max(0, Math.min(total, now - birth));
+      const pct = Math.max(0, Math.min(100, elapsed / total * 100));
+      $('percent').textContent = pct.toFixed(2).replace('.', ',') + ' %';
+      $('progress').style.width = pct + '%';
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
