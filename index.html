@@ -29,6 +29,25 @@
     }
     main { width: min(920px, 100%); }
     .top { text-align: center; margin-bottom: 26px; }
+    .tabs { display: flex; justify-content: center; gap: 9px; margin: 0 auto 24px; }
+    .tab {
+      appearance: none; border: 1px solid var(--line); color: var(--muted);
+      background: rgba(255,255,255,.035); border-radius: 999px;
+      padding: 11px 17px; font: inherit; font-size: .9rem; cursor: pointer;
+    }
+    .tab.active { color: #fff; border-color: rgba(155,140,255,.65); background: rgba(155,140,255,.16); }
+    .page[hidden] { display: none; }
+    .elapsed-intro { text-align: center; color: var(--muted); margin: -8px 0 22px; line-height: 1.5; }
+    .elapsed-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    .elapsed-grid .unit { min-height: 150px; }
+    .elapsed-grid .number { font-size: clamp(1.7rem, 5vw, 3rem); overflow-wrap: anywhere; }
+    @media (max-width: 620px) {
+      .tabs { margin-bottom: 20px; }
+      .tab { padding: 10px 13px; font-size: .84rem; }
+      .elapsed-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .elapsed-grid .unit { min-height: 125px; }
+      .elapsed-grid .number { font-size: clamp(1.35rem, 7vw, 2.2rem); }
+    }
     .eyebrow {
       display: inline-block; padding: 7px 12px; border: 1px solid var(--line);
       border-radius: 999px; color: #c7c0ff; font-size: .78rem;
@@ -75,6 +94,12 @@
 </head>
 <body>
   <main>
+    <nav class="tabs" aria-label="Pages du compte à rebours">
+      <button class="tab active" id="tab-countdown" type="button" aria-selected="true">Compte à rebours</button>
+      <button class="tab" id="tab-elapsed" type="button" aria-selected="false">Temps restant</button>
+    </nav>
+
+    <section class="page" id="page-countdown">
     <header class="top">
       <span class="eyebrow">Le compte à rebours officiel</span>
       <h1>Objectif 18 ans</h1>
@@ -99,6 +124,27 @@
     </div>
     <p class="note" id="message">Le décompte se met à jour automatiquement chaque seconde.</p>
     <footer>Naissance : 29 avril 2012 · Anniversaire des 18 ans : 29 avril 2030</footer>
+    </section>
+
+    <section class="page" id="page-elapsed" hidden>
+      <header class="top">
+        <span class="eyebrow">Depuis le jour de ta naissance</span>
+        <h1>Le temps restant</h1>
+        <p class="subtitle">Tout le temps qu'il reste avant tes 18 ans.</p>
+        <div class="target"><span aria-hidden="true">⏳</span><strong>Jusqu’au 29 avril 2030 à 00:00</strong></div>
+      </header>
+      <p class="elapsed-intro">Chaque compteur affiche le total restant dans cette unité et diminue automatiquement.</p>
+      <section class="elapsed-grid" aria-label="Temps total restant avant les 18 ans">
+        <div class="unit"><div class="number" id="remaining-seconds">—</div><div class="label">Secondes restantes au total</div></div>
+        <div class="unit"><div class="number" id="remaining-minutes">—</div><div class="label">Minutes restantes au total</div></div>
+        <div class="unit"><div class="number" id="remaining-hours">—</div><div class="label">Heures restantes au total</div></div>
+        <div class="unit"><div class="number" id="remaining-days">—</div><div class="label">Jours restants au total</div></div>
+        <div class="unit"><div class="number" id="remaining-weeks">—</div><div class="label">Semaines restantes au total</div></div>
+        <div class="unit"><div class="number" id="remaining-months">—</div><div class="label">Mois restants au total</div></div>
+        <div class="unit"><div class="number" id="remaining-years">—</div><div class="label">Années restantes au total</div></div>
+      </section>
+      <footer>Objectif : 29 avril 2030 · Les compteurs diminuent chaque seconde</footer>
+    </section>
   </main>
 
   <script>
@@ -167,8 +213,46 @@
       $('progress').style.width = pct + '%';
     }
 
+    function updateRemaining() {
+      const now = new Date();
+      const remainingMs = Math.max(0, target - now);
+      const totalSeconds = Math.floor(remainingMs / 1000);
+      const totalMinutes = Math.floor(totalSeconds / 60);
+      const totalHours = Math.floor(totalMinutes / 60);
+      const totalDays = Math.floor(totalHours / 24);
+      const totalWeeks = Math.floor(totalDays / 7);
+
+      let totalMonths = (target.getFullYear() - now.getFullYear()) * 12
+                      + (target.getMonth() - now.getMonth());
+      if (addCalendarMonths(now, totalMonths) > target) totalMonths--;
+      totalMonths = Math.max(0, totalMonths);
+      const totalYears = Math.floor(totalMonths / 12);
+
+      $('remaining-seconds').textContent = totalSeconds.toLocaleString('fr-FR');
+      $('remaining-minutes').textContent = totalMinutes.toLocaleString('fr-FR');
+      $('remaining-hours').textContent = totalHours.toLocaleString('fr-FR');
+      $('remaining-days').textContent = totalDays.toLocaleString('fr-FR');
+      $('remaining-weeks').textContent = totalWeeks.toLocaleString('fr-FR');
+      $('remaining-months').textContent = totalMonths.toLocaleString('fr-FR');
+      $('remaining-years').textContent = totalYears.toLocaleString('fr-FR');
+    }
+
+    function showPage(which) {
+      const countdown = which === 'countdown';
+      $('page-countdown').hidden = !countdown;
+      $('page-elapsed').hidden = countdown;
+      $('tab-countdown').classList.toggle('active', countdown);
+      $('tab-elapsed').classList.toggle('active', !countdown);
+      $('tab-countdown').setAttribute('aria-selected', String(countdown));
+      $('tab-elapsed').setAttribute('aria-selected', String(!countdown));
+    }
+
+    $('tab-countdown').addEventListener('click', () => showPage('countdown'));
+    $('tab-elapsed').addEventListener('click', () => showPage('elapsed'));
+
     update();
-    setInterval(update, 1000);
+    updateRemaining();
+    setInterval(() => { update(); updateRemaining(); }, 1000);
   </script>
 </body>
 </html>
